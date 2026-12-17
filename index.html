@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz Cumpleaños • Carta Digital</title>
+
+    <!-- Google Fonts: Playfair Display, Lora, Plus Jakarta Sans & Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. RESET Y PALETA FIJA AZUL CELESTE
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --sky-900: #409dc4;
+            --sky-800: #4da8cf;
+            --sky-700: #5ab2da;
+            --sky-600: #66bde6;
+            --sky-500: #72c8f1;
+            --sky-400: #8bd3f8;
+            --sky-300: #abdefa;
+            --sky-200: #c9e9fc;
+            --sky-100: #e4f4fd;
+            --white: #ffffff;
+            --ink-deep: #123548;
+            --ink-soft: #2c556b;
+            --ink-muted: #557e94;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* =========================================================
+           2. MODO VISTA COMPLETA LIMPIO (IDEAL PARA MÓVILES Y QR)
+           ========================================================= */
+        body {
+            background:
+                radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.85) 0%, transparent 45%),
+                radial-gradient(circle at 88% 28%, rgba(171, 222, 250, 0.55) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(201, 233, 252, 0.8) 0%, transparent 55%),
+                var(--sky-100);
+            color: var(--ink-deep);
+            min-height: 100vh;
+            display: block;
+        }
+
+        body.full-view-mode .phone-chassis {
+            width: 100%;
+            min-height: 100vh;
+            padding: 0;
+            background: transparent;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        body.full-view-mode .phone-screen {
+            width: 100%;
+            min-height: 100vh;
+            border-radius: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* =========================================================
+           3. CANVAS DE PARTÍCULAS Y DESTELLOS CELESTES
+           ========================================================= */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 85;
+        }
+
+        /* =========================================================
+           4. ANIMACIONES SUAVES PARA LAS IMÁGENES DE CINNAMOROLL
+           ========================================================= */
+        @keyframes floatCrown {
+            0%, 100% {
+                transform: translateY(0) rotate(-3deg);
+            }
+            50% {
+                transform: translateY(-5px) rotate(2deg);
+            }
+        }
+
+        @keyframes floatBalloons {
+            0%, 100% {
+                transform: translateY(0) rotate(2deg);
+            }
+            50% {
+                transform: translateY(-6px) rotate(-2deg);
+            }
+        }
+
+        .sticker {
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 6px 12px rgba(64, 157, 196, 0.22));
+            will-change: transform;
+        }
+
+        .sticker-cr2 {
+            animation: floatCrown 4.2s ease-in-out infinite;
+        }
+
+        .sticker-cr1 {
+            animation: floatBalloons 4.8s ease-in-out infinite;
+            animation-delay: -1.6s;
+        }
+
+        /* =========================================================
+           5. PANTALLA INICIAL: SOBRE 3D INTERACTIVO CELESTE
+           ========================================================= */
+        #envelope-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 26px 32px;
+            background:
+                radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.9) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(114, 200, 241, 0.45) 0%, transparent 55%),
+                linear-gradient(165deg, var(--sky-100) 0%, var(--sky-200) 55%, var(--sky-300) 100%);
+            color: var(--ink-deep);
+            transition: opacity 0.85s ease, transform 0.85s ease;
+            overflow: hidden;
+        }
+
+        #envelope-overlay.fade-out {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        #envelope-overlay.hidden {
+            display: none !important;
+        }
+
+        .intro-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--white);
+            border: 1px solid var(--sky-300);
+            color: var(--sky-900);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(64, 157, 196, 0.12);
+        }
+
+        .intro-headline {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--ink-deep);
+            text-align: center;
+            margin-bottom: 42px;
+            line-height: 1.25;
+        }
+
+        .envelope-stage {
+            position: relative;
+            width: 100%;
+            max-width: 312px;
+            perspective: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Imágenes en los extremos del sobre cerrado */
+        .env-sticker-cr2 {
+            position: absolute;
+            top: -48px;
+            left: -18px;
+            width: 96px;
+            z-index: 6;
+        }
+
+        .env-sticker-cr1 {
+            position: absolute;
+            bottom: -42px;
+            right: -20px;
+            width: 115px;
+            z-index: 6;
+        }
+
+        .envelope-card {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1.48 / 1;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--sky-600), var(--sky-700));
+            box-shadow: 0 22px 45px rgba(64, 157, 196, 0.34);
+            user-select: none;
+        }
+
+        .envelope-letter-sheet {
+            position: absolute;
+            inset: 12px 14px;
+            background: var(--white);
+            border: 1px solid var(--sky-200);
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            color: var(--ink-deep);
+            box-shadow: 0 6px 18px rgba(64, 157, 196, 0.18);
+            z-index: 2;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s;
+        }
+
+        .envelope-card.is-open .envelope-letter-sheet {
+            transform: translateY(-76px);
+        }
+
+        .envelope-letter-sheet small {
+            display: block;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--sky-900);
+            font-weight: 700;
+        }
+
+        .envelope-letter-sheet h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-style: italic;
+            margin-top: 4px;
+            color: var(--ink-deep);
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 56%;
+            z-index: 4;
+            transform-origin: top center;
+            transform-style: preserve-3d;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s 0.38s;
+            pointer-events: none;
+        }
+
+        .envelope-card.is-open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .wax-seal-btn {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            border: 2.5px solid var(--white);
+            background: radial-gradient(circle at 30% 30%, var(--sky-800), var(--sky-900));
+            box-shadow: 0 10px 25px rgba(64, 157, 196, 0.45), inset 0 2px 8px rgba(255, 255, 255, 0.5);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            animation: sealPulse 2.4s infinite ease-in-out;
+        }
+
+        .wax-seal-btn:active {
+            transform: translate(-50%, -50%) scale(0.92);
+        }
+
+        .envelope-card.is-open .wax-seal-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.3) rotate(35deg);
+            pointer-events: none;
+        }
+
+        @keyframes sealPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(77, 168, 207, 0.55), 0 10px 25px rgba(64, 157, 196, 0.45);
+            }
+            50% {
+                box-shadow: 0 0 0 14px rgba(77, 168, 207, 0), 0 10px 25px rgba(64, 157, 196, 0.45);
+            }
+        }
+
+        .tap-hint {
+            margin-top: 38px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--sky-900);
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+
+        /* =========================================================
+           6. CONTENIDO PRINCIPAL DE LA CARTA ABIERTA
+           ========================================================= */
+        .main-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 28px 22px 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-x: visible;
+        }
+
+        /* a) Encabezado festivo */
+        .hero-section {
+            text-align: center;
+            padding: 6px 4px 2px;
+        }
+
+        .occasion-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: var(--white);
+            border: 1px solid var(--sky-300);
+            color: var(--sky-900);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(64, 157, 196, 0.1);
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 35px;
+            font-weight: 700;
+            line-height: 1.12;
+            color: var(--ink-deep);
+            margin-bottom: 8px;
+        }
+
+        .hero-recipient {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--sky-900);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 13px;
+            color: var(--ink-muted);
+            line-height: 1.55;
+        }
+
+        /* b) Contador elegante de tiempo juntos */
+        .counter-card {
+            background: var(--white);
+            border: 1px solid var(--sky-200);
+            border-radius: 22px;
+            padding: 18px 14px;
+            box-shadow: 0 12px 28px -10px rgba(64, 157, 196, 0.18);
+            text-align: center;
+        }
+
+        .counter-header {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--sky-900);
+            margin-bottom: 3px;
+        }
+
+        .counter-since {
+            font-size: 11px;
+            color: var(--ink-muted);
+            margin-bottom: 14px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .time-box {
+            background: var(--sky-100);
+            border: 1px solid var(--sky-200);
+            border-radius: 14px;
+            padding: 10px 4px;
+        }
+
+        .time-value {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--sky-900);
+        }
+
+        .time-label {
+            display: block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-soft);
+            margin-top: 3px;
+        }
+
+        /* c) Cuerpo principal de la carta */
+        .letter-paper {
+            background: var(--white);
+            border: 1px solid var(--sky-200);
+            border-radius: 24px;
+            padding: 36px 22px 58px;
+            margin-top: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 14px 32px -10px rgba(64, 157, 196, 0.18);
+            position: relative;
+        }
+
+        /* Imágenes en los extremos de la carta abierta */
+        .letter-sticker-cr2 {
+            position: absolute;
+            top: -38px;
+            left: -14px;
+            width: 86px;
+            z-index: 5;
+        }
+
+        .letter-sticker-cr1 {
+            position: absolute;
+            bottom: -32px;
+            right: -16px;
+            width: 108px;
+            z-index: 5;
+        }
+
+        .letter-ornament {
+            text-align: center;
+            color: var(--sky-500);
+            font-size: 14px;
+            letter-spacing: 8px;
+            margin-bottom: 14px;
+        }
+
+        .letter-salutation {
+            font-family: 'Playfair Display', serif;
+            font-size: 23px;
+            font-style: italic;
+            font-weight: 700;
+            color: var(--ink-deep);
+            margin-bottom: 14px;
+        }
+
+        .letter-paragraphs {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            font-family: 'Lora', Georgia, serif;
+            font-size: 14.5px;
+            color: var(--ink-deep);
+            line-height: 1.78;
+        }
+
+        .letter-paragraphs p:first-of-type::first-letter {
+            font-family: 'Playfair Display', serif;
+            float: left;
+            font-size: 42px;
+            line-height: 0.85;
+            padding-right: 9px;
+            padding-top: 4px;
+            color: var(--sky-900);
+            font-weight: 700;
+        }
+
+        .letter-signature-block {
+            margin-top: 22px;
+            padding-top: 14px;
+            padding-right: 68px;
+            border-top: 1px dashed var(--sky-300);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .signature-prefix {
+            font-size: 11px;
+            color: var(--ink-muted);
+        }
+
+        .signature-name {
+            font-family: 'Caveat', cursive;
+            font-size: 31px;
+            font-weight: 700;
+            color: var(--sky-900);
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        /* d) Tarjeta final destacada con dedicatoria */
+        .dedication-card {
+            background: linear-gradient(150deg, var(--sky-100) 0%, var(--sky-200) 100%);
+            border: 1.5px solid var(--sky-500);
+            border-radius: 22px;
+            padding: 22px 20px;
+            text-align: center;
+            box-shadow: 0 12px 28px -10px rgba(64, 157, 196, 0.22);
+            position: relative;
+        }
+
+        .dedication-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: var(--white);
+            border: 1px solid var(--sky-300);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sky-900);
+            box-shadow: 0 6px 14px rgba(64, 157, 196, 0.16);
+        }
+
+        .dedication-text {
+            font-family: 'Caveat', cursive;
+            font-size: 27px;
+            font-weight: 700;
+            color: var(--ink-deep);
+            line-height: 1.3;
+        }
+
+        /* Ajustes finos para pantallas muy compactas (360px - 430px) */
+        @media (max-width: 430px) {
+            .main-container {
+                padding: 24px 18px 44px;
+            }
+            .env-sticker-cr2 {
+                width: 84px;
+                top: -42px;
+                left: -10px;
+            }
+            .env-sticker-cr1 {
+                width: 102px;
+                bottom: -36px;
+                right: -12px;
+            }
+            .letter-sticker-cr2 {
+                width: 78px;
+                top: -34px;
+                left: -10px;
+            }
+            .letter-sticker-cr1 {
+                width: 96px;
+                bottom: -28px;
+                right: -10px;
+            }
+            .letter-signature-block {
+                padding-right: 76px;
+            }
+        }
+    </style>
+</head>
+<body class="full-view-mode">
+
+    <div class="phone-chassis" id="phone-chassis">
+        <div class="phone-screen" id="phone-screen">
+
+            <!-- Canvas de destellos celestes y blancos -->
+            <canvas id="fx-canvas"></canvas>
+
+            <!-- =========================================================
+                 PANTALLA INICIAL: SOBRE 3D CERRADO
+                 ========================================================= -->
+            <div id="envelope-overlay">
+                <div class="intro-badge">✦ Para mi persona especial ✦</div>
+                <h2 class="intro-headline">Tengo una carta para ti</h2>
+
+                <div class="envelope-stage">
+                    <!-- Cinnamoroll con corona (extremo superior izquierdo) -->
+                    <img src="cr2.png" alt="Cinnamoroll con corona" class="sticker sticker-cr2 env-sticker-cr2">
+
+                    <div id="envelope-card" class="envelope-card">
+                        <div class="envelope-letter-sheet">
+                            <small>Feliz Cumpleaños</small>
+                            <h3 id="envelope-preview-name">Mi cachetoncito lindo</h3>
+                        </div>
+
+                        <svg class="envelope-pocket" viewBox="0 0 400 270" preserveAspectRatio="none">
+                            <polygon points="0,0 205,142 0,270" fill="#8bd3f8"></polygon>
+                            <polygon points="400,0 195,142 400,270" fill="#72c8f1"></polygon>
+                            <polygon points="0,270 200,128 400,270" fill="#abdefa"></polygon>
+                            <polyline points="0,270 200,128 400,270" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5"></polyline>
+                        </svg>
+
+                        <div class="envelope-flap">
+                            <svg width="100%" height="100%" viewBox="0 0 400 152" preserveAspectRatio="none">
+                                <polygon points="0,0 400,0 200,150" fill="#c9e9fc"></polygon>
+                                <polyline points="0,0 200,150 400,0" fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1.5"></polyline>
+                            </svg>
+                        </div>
+
+                        <button id="open-seal-btn" class="wax-seal-btn" aria-label="Toca para abrir">
+                            <span style="font-size: 20px; line-height: 1;">✦</span>
+                            <span style="font-size: 8px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px;">Abrir</span>
+                        </button>
+                    </div>
+
+                    <!-- Cinnamoroll con globos (extremo inferior derecho) -->
+                    <img src="cr1.png" alt="Cinnamoroll con globos" class="sticker sticker-cr1 env-sticker-cr1">
+                </div>
+
+                <p class="tap-hint">Toca para abrir</p>
+            </div>
+
+            <!-- =========================================================
+                 CONTENIDO DE LA CARTA ABIERTA
+                 ========================================================= -->
+            <main class="main-container">
+
+                <!-- a) Encabezado festivo -->
+                <section class="hero-section">
+                    <div class="occasion-tag">✦ Para mi persona especial ✦</div>
+                    <h1 class="hero-title">¡Feliz Cumpleaños!</h1>
+                    <span id="ui-recipient" class="hero-recipient">Mi cachetoncito lindo</span>
+                    <p class="hero-subtitle">Hoy es tu día y debemos celebrarlo</p>
+                </section>
+
+                <!-- b) Contador elegante de tiempo juntos -->
+                <section class="counter-card" aria-label="Contador de tiempo juntos">
+                    <div class="counter-header">Cada instante contigo cuenta</div>
+                    <div id="ui-since-label" class="counter-since">Desde el 4 de enero de 2026</div>
+                    <div class="counter-grid">
+                        <div class="time-box">
+                            <span id="cnt-days" class="time-value">0</span>
+                            <span class="time-label">Días</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cnt-hours" class="time-value">00</span>
+                            <span class="time-label">Horas</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cnt-mins" class="time-value">00</span>
+                            <span class="time-label">Min</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cnt-secs" class="time-value">00</span>
+                            <span class="time-label">Seg</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- c) Cuerpo principal de la carta -->
+                <article class="letter-paper">
+                    <!-- Cinnamoroll con corona (extremo superior izquierdo de la carta) -->
+                    <img src="cr2.png" alt="Cinnamoroll con corona" class="sticker sticker-cr2 letter-sticker-cr2">
+
+                    <div class="letter-ornament">✦ ❖ ✦</div>
+                    <h2 id="ui-salutation" class="letter-salutation">Querido cumpleañero,</h2>
+
+                    <div class="letter-paragraphs">
+                        <p id="ui-p1">Hoy quiero verte muy feliz, como siempre cuando nos regalas tus sonrisas, risas y carcajadas, porque es tu cumpleaños, un día que se vuelve muy importante para mi desde que te conocí. Quise prepararte esta tarjetita para que me sientas un poquito más cerca contigo.</p>
+                        <p id="ui-p2">Admiro mucho la fuerza que tienes para sobrellevar todas las situaciones que se ponen en tu camino, y por esa nobleza y amor que siempre das. Contigo he aprendido muchísimo en todo este tiempo, y el amor que nos tenemos ha sido de mis puntos de apoyo más fuertes.</p>
+                        <p id="ui-p3">Quiero estar a tu lado en cada cumpleaños, cada celebración, cada risa, cada tristeza, porque de eso se trata la vida, de acompañar a tu compañero de vida, y regalarte muchos (muchos muchos) momentos felices SIEMPRE.</p>
+                        <p id="ui-p4">Que esta vuelta al sol te de mucha salud, energía y millones de motivos para que sigas sonriendo. ¡Feliz cumpleaños, mi principito!</p>
+                    </div>
+
+                    <div class="letter-signature-block">
+                        <span class="signature-prefix">Con todo mi amor,</span>
+                        <span id="ui-sender" class="signature-name">Tu novio.</span>
+                    </div>
+
+                    <!-- Cinnamoroll con globos (extremo inferior derecho de la carta) -->
+                    <img src="cr1.png" alt="Cinnamoroll con globos" class="sticker sticker-cr1 letter-sticker-cr1">
+                </article>
+
+                <!-- d) Tarjeta final destacada con dedicatoria -->
+                <section class="dedication-card" aria-label="Dedicatoria especial">
+                    <div class="dedication-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                            <rect x="2" y="7" width="20" height="5"></rect>
+                            <line x1="12" y1="22" x2="12" y2="7"></line>
+                            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+                        </svg>
+                    </div>
+                    <p id="ui-final-message" class="dedication-text">Espero que este regalo pueda sumarse a tu colección más preciada, te amo mucho &lt;3</p>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. DATOS DE LA CARTA
+           ========================================================= */
+        const appState = {
+            recipient: "Mi cachetoncito lindo",
+            sender: "Tu novio.",
+            startDate: "2026-01-04",
+            salutation: "Querido cumpleañero,",
+            p1: "Hoy quiero verte muy feliz, como siempre cuando nos regalas tus sonrisas, risas y carcajadas, porque es tu cumpleaños, un día que se vuelve muy importante para mi desde que te conocí. Quise prepararte esta tarjetita para que me sientas un poquito más cerca contigo.",
+            p2: "Admiro mucho la fuerza que tienes para sobrellevar todas las situaciones que se ponen en tu camino, y por esa nobleza y amor que siempre das. Contigo he aprendido muchísimo en todo este tiempo, y el amor que nos tenemos ha sido de mis puntos de apoyo más fuertes.",
+            p3: "Quiero estar a tu lado en cada cumpleaños, cada celebración, cada risa, cada tristeza, porque de eso se trata la vida, de acompañar a tu compañero de vida, y regalarte muchos (muchos muchos) momentos felices SIEMPRE.",
+            p4: "Que esta vuelta al sol te de mucha salud, energía y millones de motivos para que sigas sonriendo. ¡Feliz cumpleaños, mi principito!",
+            finalMessage: "Espero que este regalo pueda sumarse a tu colección más preciada, te amo mucho <3"
+        };
+
+        /* =========================================================
+           2. SOBRE 3D INTERACTIVO Y DESTELLOS
+           ========================================================= */
+        const overlay = document.getElementById('envelope-overlay');
+        const envelopeCard = document.getElementById('envelope-card');
+        const openSealBtn = document.getElementById('open-seal-btn');
+
+        openSealBtn.addEventListener('click', () => {
+            envelopeCard.classList.add('is-open');
+            triggerSparkles(canvas.width / 2, canvas.height / 2, 70);
+            setTimeout(() => {
+                overlay.classList.add('fade-out');
+                setTimeout(() => overlay.classList.add('hidden'), 850);
+            }, 1050);
+        });
+
+        /* =========================================================
+           3. CONTADOR EN TIEMPO REAL
+           ========================================================= */
+        function updateCounter() {
+            const [y, m, d] = appState.startDate.split('-').map(Number);
+            const start = new Date(y, m - 1, d, 0, 0, 0);
+            const diff = Math.max(0, Date.now() - start.getTime());
+
+            const days = Math.floor(diff / 86400000);
+            const hours = Math.floor((diff / 3600000) % 24);
+            const mins = Math.floor((diff / 60000) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cnt-days').textContent = days;
+            document.getElementById('cnt-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cnt-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cnt-secs').textContent = String(secs).padStart(2, '0');
+        }
+
+        function formatDateEs(iso) {
+            const months = [
+                'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+                'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+            ];
+            const [y, m, d] = iso.split('-').map(Number);
+            return `Desde el ${d} de ${months[m - 1]} de ${y}`;
+        }
+
+        /* =========================================================
+           4. ANIMACIÓN DE PARTÍCULAS Y DESTELLOS CELESTES/BLANCOS
+           ========================================================= */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let sparkles = [];
+        let ambientDust = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 28; i++) {
+            ambientDust.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 1.2 + Math.random() * 2.2,
+                vy: -0.22 - Math.random() * 0.35,
+                alpha: 0.35 + Math.random() * 0.55,
+                color: i % 2 === 0 ? '#ffffff' : '#72c8f1'
+            });
+        }
+
+        function triggerSparkles(x, y, amount = 65) {
+            const palette = ['#72c8f1', '#abdefa', '#ffffff', '#4da8cf'];
+            for (let i = 0; i < amount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.0 + Math.random() * 4.8;
+                sparkles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.0,
+                    r: 2.5 + Math.random() * 3.8,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    alpha: 1,
+                    g: 0.075
+                });
+            }
+        }
+
+        function loopParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!overlay.classList.contains('hidden')) {
+                ambientDust.forEach((d) => {
+                    d.y += d.vy;
+                    if (d.y < 0) {
+                        d.y = canvas.height;
+                        d.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = d.alpha;
+                    ctx.fillStyle = d.color;
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const c = sparkles[i];
+                c.x += c.vx;
+                c.y += c.vy;
+                c.vy += c.g;
+                c.alpha -= 0.014;
+                if (c.alpha <= 0) {
+                    sparkles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = c.alpha;
+                    ctx.fillStyle = c.color;
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(loopParticles);
+        }
+
+        /* =========================================================
+           5. INICIALIZACIÓN
+           ========================================================= */
+        function renderAll() {
+            document.getElementById('ui-recipient').textContent = appState.recipient;
+            document.getElementById('envelope-preview-name').textContent = appState.recipient;
+            document.getElementById('ui-sender').textContent = appState.sender;
+            document.getElementById('ui-since-label').textContent = formatDateEs(appState.startDate);
+            document.getElementById('ui-salutation').textContent = appState.salutation;
+            document.getElementById('ui-p1').textContent = appState.p1;
+            document.getElementById('ui-p2').textContent = appState.p2;
+            document.getElementById('ui-p3').textContent = appState.p3;
+            document.getElementById('ui-p4').textContent = appState.p4;
+            document.getElementById('ui-final-message').textContent = appState.finalMessage;
+            updateCounter();
+        }
+
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            renderAll();
+            setInterval(updateCounter, 1000);
+            loopParticles();
+        });
+    </script>
+</body>
+</html>
